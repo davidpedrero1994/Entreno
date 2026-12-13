@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Entreno en casa</title>
-<meta name="claude:search" content="App sencilla de entrenamiento en casa para dos personas mayores. Muestra la rutina del día con series y repeticiones, enlaces a vídeos de cada ejercicio y un campo grande para apuntar el peso usado. Incluye un programa de 4 semanas, historial de sesiones y mensajes de ánimo. Parecida a un diario de entrenos o gym tracker.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#12408A">
@@ -24,9 +23,9 @@ h1{font-size:26px;margin:4px 0 12px}
 .row button{flex:1}
 button{font:inherit;font-weight:700;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 10px}
 button[aria-pressed="true"]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+button.dn{background:var(--ok);color:var(--onacc);border-color:var(--ok)}
+button.dn[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--hlb);outline-offset:2px}
-.sum{background:var(--card);border-radius:14px;padding:12px 14px;margin:6px 0 14px;border:1px solid var(--line)}
-.sum b{color:var(--ok)}
 .intro{color:var(--mute);margin:0 0 14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
 .card.done{border-color:var(--ok);border-width:2px}
@@ -45,7 +44,6 @@ details{margin-top:18px}summary{font-weight:700;min-height:44px}
 .h{border-bottom:1px solid var(--line);padding:8px 0;font-size:16px}
 .snd{display:flex;gap:8px;margin-top:12px}.snd a{flex:1;text-align:center;text-decoration:none;font-weight:700;border-radius:12px;padding:14px 8px;background:var(--acc);color:var(--onacc)}
 .tel{display:block;margin-top:18px;font-size:16px;color:var(--mute)}.tel input{width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin-top:4px}
-.sum{display:none}
 .card{border-radius:20px;box-shadow:0 2px 10px rgba(20,32,43,.08)}
 .num{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--acc);color:var(--onacc);align-items:center;justify-content:center;font-size:16px;margin-right:10px;vertical-align:middle}
 .card.done .num{background:var(--ok);color:#fff}
@@ -71,7 +69,6 @@ details{margin-top:18px}summary{font-weight:700;min-height:44px}
 .duel h3{margin:0 0 8px}.vs{display:flex;gap:10px}
 .vs>div{flex:1;text-align:center;background:var(--bg);border-radius:14px;padding:10px}.vs b{display:block}
 .n{display:block;font-size:30px;font-weight:700;color:var(--acc)}
-.vs input{width:100%;font:inherit;font-size:28px;font-weight:700;text-align:center;border:2px solid var(--hlb);border-radius:10px;background:var(--hl);color:var(--ink);padding:4px}
 .st{font-size:20px;font-weight:700;text-align:center;margin:10px 0}
 .bds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .bg{text-align:center;background:var(--bg);border-radius:12px;padding:8px 4px}
@@ -87,11 +84,10 @@ details{margin-top:18px}summary{font-weight:700;min-height:44px}
 <body>
 <main>
 <section class="hero"><div class="hi" id="hi"></div><div class="row" id="who"></div><div class="dots" id="dots"></div><div class="next" id="next"></div><button class="go" id="go">Empezar entreno</button></section>
-<details class="how"><summary>¿Cómo se usa?</summary><ol><li>Toca <b>Empezar entreno</b>.</li><li>Haz cada ejercicio y apunta el peso en el recuadro amarillo.</li><li>Marca <b>Hecho</b> al terminar cada uno.</li><li>Al final pulsa <b>Terminar entreno</b> y recibe tu premio.</li></ol></details>
+<details class="how"><summary>¿Cómo se usa?</summary><ol><li>Toca <b>Empezar entreno</b>.</li><li>Haz cada ejercicio y apunta el peso en el recuadro amarillo.</li><li>Marca <b>Hecho</b> al terminar cada uno.</li><li>Al final pulsa <b>Terminar entreno</b> y recibe tu premio.</li><li>Los días en verde ya están hechos.</li></ol></details>
 <div class="duel" id="duel"></div>
 <div class="row" id="wk"></div>
 <div class="row" id="dy"></div>
-<div class="sum" id="sum"></div>
 <p class="intro" id="intro"></p>
 <div class="pbar"><div id="pfill"></div></div><p class="pt" id="pt"></p>
 <div id="list"></div>
@@ -101,6 +97,7 @@ details{margin-top:18px}summary{font-weight:700;min-height:44px}
 <details><summary>Historial</summary><div id="hist"></div></details>
 </main>
 <script>
+var API='';
 var W=[[2,'10'],[3,'10'],[3,'10'],[3,'8-10']],T=['2 × 20 s','3 × 20 s','3 × 25 s','3 × 30 s'];
 var INTRO=['Semana 1: empezad suave. Elegid un peso con el que os sobren 4 o 5 repeticiones y apuntadlo.','Semana 2: una serie más. Si va fácil, subid un poco el peso.','Semana 3: mismas series. Subid peso solo si os sobran 3 o más repeticiones.','Semana 4: repeticiones algo menores y un poco más de peso, siempre con buena técnica.'];
 var yt=function(q){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(q)};
@@ -127,17 +124,23 @@ C:{t:'Día C · Cuerpo completo',e:[
 var MSG=['¡Bien hecho! Cada sesión suma.','¡Entreno completado! Descansad y recuperad.','Constancia por encima de todo: ¡muy bien!','Una sesión más en el bolsillo. ¡Así se hace!'];
 var S={who:'p',wk:0,day:'A',kg:{},chk:{},done:[],tel:''};
 try{var raw=localStorage.getItem('entreno-v1');if(raw){S=Object.assign(S,JSON.parse(raw))}}catch(e){}
+S.done.forEach(function(d,i){if(!d.id)d.id=d.who+'|'+d.wk+'|'+d.day+'|'+d.date+'|'+i});
+var R=S.cache||[];
 function save(){try{localStorage.setItem('entreno-v1',JSON.stringify(S))}catch(e){}}
 function $(i){return document.getElementById(i)}
-function btns(id,items,cur,fn){var c=$(id);c.innerHTML='';items.forEach(function(it){var b=document.createElement('button');b.textContent=it[1];b.setAttribute('aria-pressed',String(it[0]===cur));b.onclick=function(){fn(it[0])};c.appendChild(b)})}
+function btns(id,items,cur,fn){var c=$(id);c.innerHTML='';items.forEach(function(it){var b=document.createElement('button');b.textContent=(it[2]?'✓ ':'')+it[1];if(it[2])b.className='dn';b.setAttribute('aria-pressed',String(it[0]===cur));b.onclick=function(){fn(it[0])};c.appendChild(b)})}
 function key(i){return [S.who,S.wk,S.day,i].join('|')}
 function presc(e){return e.s==='r'?W[S.wk][0]+' × '+W[S.wk][1]+' repeticiones':e.s==='t'?T[S.wk]:'Calentamiento'}
-function render(){
+function allD(){var m={};R.concat(S.done).forEach(function(d){m[d.id]=d});return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return (a.ts||0)-(b.ts||0)})}
+function mineD(w){return allD().filter(function(d){return d.who===w})}
+function dd(w,k){var r=[];mineD(w).forEach(function(d){if(d.wk===k&&r.indexOf(d.day)<0)r.push(d.day)});return r}
+function top(){
 btns('who',[['p','Papá'],['m','Mamá']],S.who,function(v){S.who=v;save();render()});
-btns('wk',[[0,'Sem. 1'],[1,'Sem. 2'],[2,'Sem. 3'],[3,'Sem. 4']],S.wk,function(v){S.wk=v;save();render()});
-btns('dy',[['A','Día A'],['B','Día B'],['C','Día C']],S.day,function(v){S.day=v;save();render()});
-var mine=S.done.filter(function(d){return d.who===S.who}),wkn=mine.filter(function(d){return d.wk===S.wk}).length;
-$('sum').innerHTML='Sesiones hechas: <b>'+mine.length+'</b> · Esta semana: <b>'+wkn+' de 3</b>';
+btns('wk',[0,1,2,3].map(function(w){return [w,'Sem. '+(w+1),dd(S.who,w).length>=3]}),S.wk,function(v){S.wk=v;save();render()});
+btns('dy',['A','B','C'].map(function(x){return [x,'Día '+x,dd(S.who,S.wk).indexOf(x)>=0]}),S.day,function(v){S.day=v;save();render()});
+hist();hero();duel()}
+function render(){
+top();
 $('intro').textContent=D[S.day].t+'. '+INTRO[S.wk];
 var L=$('list');L.innerHTML='';
 D[S.day].e.forEach(function(e,i){
@@ -149,30 +152,28 @@ c.innerHTML=h;
 var inp=c.querySelector('input[inputmode]');if(inp)inp.oninput=function(){S.kg[k]=inp.value;save()};
 c.querySelector('.chk input').onchange=function(ev){S.chk[k]=ev.target.checked;save();c.classList.toggle('done',ev.target.checked);prog()};
 L.appendChild(c)});
-hist();hero();duel();prog()}
-function hist(){var H=$('hist'),mine=S.done.filter(function(d){return d.who===S.who}).slice().reverse();
+prog()}
+function hist(){var H=$('hist'),mine=mineD(S.who).reverse();
 H.innerHTML=mine.length?mine.map(function(d){return '<div class="h"><b>'+d.date+'</b> · Sem. '+(d.wk+1)+' · Día '+d.day+'<br>'+(d.sum||'Sin pesos apuntados')+'</div>'}).join(''):'<p class="intro">Aún no hay sesiones. Cuando termines un entreno aparecerá aquí.</p>'}
 $('fin').onclick=function(){
 var parts=[];D[S.day].e.forEach(function(e,i){var v=S.kg[key(i)];if(v)parts.push(e.n+' '+v+' kg')});
 var d=new Date(),date=d.getDate()+'/'+(d.getMonth()+1);
 var N=D[S.day].e.length,ck=0,kgAll=true;D[S.day].e.forEach(function(e,i){if(S.chk[key(i)])ck++;if(e.s!=='c'&&!S.kg[key(i)])kgAll=false});
 var pp=50+10*ck+(ck===N?30:0),before=badges(S.who);
-S.done.push({who:S.who,wk:S.wk,day:S.day,date:date,sum:parts.join(' · '),pts:pp,full:ck===N,kgAll:kgAll});save();
+S.done.push({id:Date.now()+'-'+S.who,ts:Date.now(),who:S.who,wk:S.wk,day:S.day,date:date,sum:parts.join(' · '),pts:pp,full:ck===N,kgAll:kgAll});save();
 var fresh=badges(S.who).filter(function(b){return before.indexOf(b)<0});
 var nm=S.who==='p'?'Papá':'Mamá',tx=encodeURIComponent('Entreno hecho ('+nm+') · Sem. '+(S.wk+1)+' · '+D[S.day].t+'\n'+(parts.join('\n')||'Sin pesos apuntados')),tl=(S.tel||'').replace(/[^0-9+]/g,'');
-celebrate(pp,fresh,tx,tl)};
+celebrate(pp,fresh,tx,tl);sync()};
 var BG=[['a','🥇','Primer entreno'],['b','📅','Semana completa'],['c','🔥','5 entrenos'],['d','🏆','Programa completo'],['e','⚖️','Pesos al día'],['f','💯','Entreno redondo']];
-function mineD(w){return S.done.filter(function(d){return d.who===w})}
 function total(w){return mineD(w).reduce(function(a,d){return a+(d.pts||50)},0)}
 function lvl(p){return p>=1000?'Imparable':p>=500?'Fuerte':p>=200?'Constante':'Empezando'}
 function badges(w){var m=mineD(w),r=[],c={};m.forEach(function(d){c[d.wk]=(c[d.wk]||0)+1});
 if(m.length>=1)r.push('a');if(Object.keys(c).some(function(k){return c[k]>=3}))r.push('b');if(m.length>=5)r.push('c');if(m.length>=12)r.push('d');if(m.some(function(d){return d.kgAll}))r.push('e');if(m.some(function(d){return d.full}))r.push('f');return r}
 function prog(){var e=D[S.day].e,n=0;e.forEach(function(x,i){if(S.chk[key(i)])n++});$('pfill').style.width=(n*100/e.length)+'%';$('pt').textContent='Llevas '+n+' de '+e.length+' ejercicios hechos'}
-function duel(){var w=S.who,o=w==='p'?'m':'p',on=o==='p'?'Papá':'Mamá',me=total(w),ea=badges(w);
+function duel(){var w=S.who,o=w==='p'?'m':'p',on=o==='p'?'Papá':'Mamá',me=total(w),op=total(o),ea=badges(w),ow=dd(o,S.wk).length;
 var bd=BG.map(function(b){return '<div class="bg'+(ea.indexOf(b[0])<0?' off':'')+'"><i>'+b[1]+'</i><small>'+b[2]+'</small></div>'}).join('');
-function st(){var op=+((S.opp||{})[o])||0;return me>op?'¡Vas ganando! 🥇':me<op?'¡'+on+' te lleva ventaja! A por '+(o==='p'?'él':'ella')+' 💪':'¡Empate! 🤝'}
-$('duel').innerHTML='<h3>Duelo familiar</h3><div class="vs"><div><b>Tú</b><span class="n">'+me+'</span>puntos<br><small>'+lvl(me)+'</small></div><div><b>'+on+'</b><input id="op" inputmode="numeric" value="'+((S.opp||{})[o]||'')+'" placeholder="0"><small>Apunta aquí los puntos que te mande</small></div></div><p class="st" id="st">'+st()+'</p><div class="bds">'+bd+'</div>';
-$('op').oninput=function(){S.opp=S.opp||{};S.opp[o]=this.value.replace(/\D/g,'');save();$('st').textContent=st()}}
+var st=me>op?'¡Vas ganando! 🥇':me<op?'¡'+on+' te lleva ventaja! A por '+(o==='p'?'él':'ella')+' 💪':'¡Empate! 🤝';
+$('duel').innerHTML='<h3>Duelo familiar</h3><div class="vs"><div><b>Tú</b><span class="n">'+me+'</span>puntos<br><small>'+lvl(me)+'</small></div><div><b>'+on+'</b><span class="n">'+op+'</span>puntos<br><small>'+lvl(op)+' · '+ow+' de 3 esta semana</small></div></div><p class="st">'+st+'</p><div class="bds">'+bd+'</div>'}
 function celebrate(p,fresh,tx,tl){var nm=S.who==='p'?'Papá':'Mamá',ot=S.who==='p'?'Mamá':'Papá',tot=total(S.who);
 var rt=encodeURIComponent('💪 '+nm+' ha terminado su entreno y lleva '+tot+' puntos. ¿Me alcanzas? 😉');
 var nb=fresh.map(function(k){var b=BG.filter(function(x){return x[0]===k})[0];return b[1]+' '+b[2]}).join(', ');
@@ -181,16 +182,28 @@ o.innerHTML='<div class="box"><div class="big">🎉</div><h2>¡Enhorabuena, '+nm
 document.body.appendChild(o);
 for(var i=0;i<36;i++){var c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=['#FFC83D','#7CF0B0','#6EA8FF','#FF7A8A'][i%4];c.style.animationDelay=Math.random()*1.2+'s';document.body.appendChild(c);setTimeout(function(x){x.remove()},5000,c)}
 $('cl').onclick=function(){o.remove()};render()}
-function nxt(){return S.done.filter(function(d){return d.who===S.who&&d.wk===S.wk}).length}
-function hero(){var h=new Date().getHours(),g=h<13?'Buenos días':h<21?'Buenas tardes':'Buenas noches',nm=S.who==='p'?'Papá':'Mamá',n=nxt(),tot=S.done.filter(function(d){return d.who===S.who}).length,dots='';
+function nextDay(){var d=dd(S.who,S.wk);return ['A','B','C'].filter(function(x){return d.indexOf(x)<0})[0]}
+function hero(){var h=new Date().getHours(),g=h<13?'Buenos días':h<21?'Buenas tardes':'Buenas noches',nm=S.who==='p'?'Papá':'Mamá',n=dd(S.who,S.wk).length,nd=nextDay(),dots='';
 for(var i=0;i<3;i++)dots+='<span class="dot'+(i<n?' on':'')+'"></span>';
 $('hi').textContent=g+', '+nm;
-$('dots').innerHTML=dots+'<span class="dt">Semana '+(S.wk+1)+': '+Math.min(n,3)+' de 3 · '+total(S.who)+' puntos</span>';
-$('next').textContent=n>=3?'¡Semana completada! Descansad o repetid el día que más os guste.':'Hoy te toca: '+D[['A','B','C'][n]].t;
-$('go').textContent=n>=3?'Ver la rutina':'Empezar entreno'}
-$('go').onclick=function(){var n=nxt();if(n<3){S.day=['A','B','C'][n];save();render()}$('list').scrollIntoView({behavior:'smooth'})};
+$('dots').innerHTML=dots+'<span class="dt">Semana '+(S.wk+1)+': '+n+' de 3 · '+total(S.who)+' puntos</span>';
+$('next').textContent=nd?'Hoy te toca: '+D[nd].t:'¡Semana completada! Descansad o repetid el día que más os guste.';
+$('go').textContent=nd?'Empezar entreno':'Ver la rutina'}
+$('go').onclick=function(){var nd=nextDay();if(nd){S.day=nd;save();render()}$('list').scrollIntoView({behavior:'smooth'})};
 var te=$('tel');te.value=S.tel||'';te.oninput=function(){S.tel=te.value;save()};
-render();
+function nr(j){return (Array.isArray(j)?j:[]).map(function(d){return {id:String(d.id),ts:+d.ts||0,who:d.who,wk:+d.wk,day:d.day,date:String(d.date),sum:d.sum,pts:+d.pts||50,full:/^true$/i.test(String(d.full)),kgAll:/^true$/i.test(String(d.kgAll))}})}
+function sync(){
+if(!API)return;
+var sent=S.sent=S.sent||[];
+S.done.filter(function(d){return sent.indexOf(d.id)<0}).reduce(function(p,d){return p.then(function(){return fetch(API,{method:'POST',mode:'no-cors',body:JSON.stringify(d)}).then(function(){sent.push(d.id)})})},Promise.resolve())
+.catch(function(){})
+.then(function(){save();return fetch(API)})
+.then(function(r){return r.json()})
+.then(function(j){R=nr(j);S.cache=R;var ids={};R.forEach(function(d){ids[d.id]=1});S.sent=S.sent.filter(function(i){return ids[i]});save();top()})
+.catch(function(){})}
+render();sync();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)sync()});
+setInterval(function(){if(!document.hidden)sync()},60000);
 </script>
 </body>
 </html>
